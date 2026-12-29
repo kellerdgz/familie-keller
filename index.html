@@ -1,0 +1,154 @@
+<!doctype html><html lang="de"><head><meta name="MSRAI_Label_c3feb43e-95d4-42a1-ae97-85d136991a95_AI_Disclosure" content="Made with AI"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#103858"><title>Familie Keller 1.1 – Testversion</title><style>
+:root{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;color:#16364b;background:#eef4f6}*{box-sizing:border-box}body{margin:0}button,input,select,textarea{font:inherit}button{border:0;border-radius:11px;padding:10px 13px;font-weight:650;cursor:pointer}button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid orange;outline-offset:2px}.app{max-width:720px;min-height:100vh;margin:auto;background:#f5f9fb;padding-bottom:86px}.hero{background:linear-gradient(120deg,#113858,#078594);color:#fff;padding:22px 17px;border-radius:0 0 23px 23px}.hero h1{font-size:26px;margin:3px 0 10px}.hero select{padding:9px;border-radius:10px;max-width:150px}.muted{color:#637c8c;font-size:13px}.hero .muted{color:#d5ecf0}.row{display:flex;justify-content:space-between;align-items:center;gap:9px;flex-wrap:wrap}.content{padding:15px}.card{background:#fff;border-radius:17px;padding:16px;margin-bottom:13px;box-shadow:0 4px 18px #16364b0b}.card h2{font-size:18px;margin:0 0 12px}.item{border-top:1px solid #e5eef2;padding:12px 0}.item:first-of-type{border-top:0}.item p{margin:5px 0}.pill{font-size:12px;font-weight:700;background:#e4f3f3;color:#006c76;padding:5px 9px;border-radius:20px}.warn{background:#fff0d7;color:#8d5400}.red{background:#ffe8e8;color:#9d2933}.primary{background:#078493;color:#fff}.secondary{background:#e7f1f5;color:#174b61}.danger{background:#ffeded;color:#a52d36}.actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}.actions button{font-size:12px;padding:9px}.field{display:block;font-size:13px;font-weight:650;margin:11px 0}.field input,.field select,.field textarea{display:block;width:100%;margin-top:5px;border:1px solid #c9dce4;border-radius:10px;padding:11px;background:white;color:#16364b}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);max-width:720px;width:100%;display:grid;grid-template-columns:repeat(5,1fr);background:#fff;border-top:1px solid #dbe8ee;padding:7px 3px max(8px,env(safe-area-inset-bottom));z-index:5}.nav button{background:transparent;padding:7px 2px;font-size:10px;color:#597484}.nav button b{display:block;font-size:20px}.nav button.on{color:#007f8c;background:#e8f5f5}.score{font-size:32px;font-weight:800;color:#087f8f}.notice{background:#e6f3f5;padding:12px;border-radius:12px;font-size:13px}.hidden{display:none!important}.empty{padding:14px;color:#688092;text-align:center}.small{font-size:12px}.check{display:inline-block;padding:7px}.preview{border:1px solid #dbe9ee;border-radius:11px;padding:10px;margin:7px 0}fieldset{border:1px solid #c9dce4;border-radius:12px;margin:12px 0}legend{font-weight:700;font-size:13px}@media(prefers-color-scheme:dark){:root{color:#e7f2f7;background:#0d1e2b}.app{background:#122637}.card{background:#1d3446;box-shadow:none}.muted{color:#afc1cc}.item{border-color:#395263}.nav{background:#1d3446;border-color:#395263}.nav button{color:#bacbd3}.nav button.on{background:#28505b;color:#a1eff0}.field input,.field select,.field textarea{background:#132b3b;color:white;border-color:#526d7d}.notice{background:#254b59}.secondary{background:#305365;color:#f2fcff}.preview{border-color:#456073}}
+</style></head><body><div class="app"><header class="hero"><div class="row"><div><div class="muted">Familienorganisation · Lokale Testversion</div><h1>🏡 Familie Keller</h1></div><div><label class="small" for="profile">Demo-Profil</label><br><select id="profile"></select></div></div><div class="muted" id="welcome"></div></header><main id="view" class="content" aria-live="polite"></main><nav class="nav" aria-label="Hauptnavigation"><button data-tab="home"><b>🏠</b>Start</button><button data-tab="tasks"><b>✅</b>Aufgaben</button><button data-tab="points"><b>🏆</b>Punkte</button><button data-tab="rewards"><b>🎁</b>Prämien</button><button data-tab="manage"><b>⚙️</b>Verwalten</button></nav></div><script>
+(()=>{'use strict';
+const people=['Tobias','Michaela','Leo','Johanna','Frieder'],kids=people.slice(2),STORE='fk-v11-local',TZ='Europe/Berlin';
+const uid=()=>crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2);
+const now=()=>new Date().toISOString(),fmt=d=>new Intl.DateTimeFormat('en-CA',{timeZone:TZ,year:'numeric',month:'2-digit',day:'2-digit'}).format(d).replace(/(\d{2})\/(\d{2})\/(\d{4})/,'$3-$1-$2');
+const today=()=>{const p=new Intl.DateTimeFormat('en-GB',{timeZone:TZ,year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date());const get=t=>p.find(x=>x.type===t).value;return `${get('year')}-${get('month')}-${get('day')}`};
+const dt=s=>new Date(s+'T12:00:00Z'),iso=d=>d.toISOString().slice(0,10),add=(s,n)=>{const d=dt(s);d.setUTCDate(d.getUTCDate()+n);return iso(d)},monday=s=>{const d=dt(s),day=(d.getUTCDay()+6)%7;return add(s,-day)},diff=(a,b)=>Math.round((dt(a)-dt(b))/86400000),weekIndex=(a,b)=>Math.floor(diff(monday(a),monday(b))/7);
+const seed=()=>({version:11,templates:[{id:uid(),name:'Zimmer aufräumen',type:'weekly',members:['Frieder'],days:[6],mode:'single',plus:10,minus:5,start:'2026-12-28',active:true,pauses:[],excluded:[]},{id:uid(),name:'Spülmaschine ausräumen',type:'rotation',members:[...kids],days:[1],mode:'single',plus:5,minus:3,start:'2026-12-28',active:true,pauses:[],excluded:[]},{id:uid(),name:'Schulsachen vorbereiten',type:'daily',members:['Johanna'],days:[1,2,3,4,5],mode:'weekly',plus:10,minus:5,start:'2026-12-28',active:true,pauses:[],excluded:[]}],occ:[],periods:[],ledger:[],rewards:[{id:uid(),name:'Filmabend aussuchen',cost:100},{id:uid(),name:'Eis essen gehen',cost:50}],claims:[],audit:[]});
+let db;try{db=JSON.parse(localStorage.getItem(STORE))||seed()}catch{db=seed()}let user='Tobias',tab='home',testDate='',error='';const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));const parent=()=>people.indexOf(user)<2,day=()=>testDate||today(),log=(kind,detail)=>db.audit.push({id:uid(),at:now(),by:user,kind,detail});
+let lastSaved=JSON.stringify(db),formDirty=false;
+function save(){
+  try{const snapshot=JSON.stringify(db);localStorage.setItem(STORE,snapshot);lastSaved=snapshot;error='';return true}
+  catch(e){
+    error='Speichern fehlgeschlagen. Die letzte ungespeicherte Änderung wurde zurückgenommen. Bitte Browser-Speicher prüfen.';
+    const prior=JSON.parse(lastSaved);
+    for(const k of Object.keys(db))delete db[k];
+    Object.assign(db,prior);
+    alert(error);
+    return false;
+  }
+}
+function mayLeaveForm(){
+  const f=$('#taskForm');
+  if(!(formDirty||(f&&f.dirty)))return true;
+  if(!confirm('Du hast ungespeicherte Änderungen. Möchtest du diese verwerfen?'))return false;
+  formDirty=false;return true;
+}
+const score=k=>db.ledger.filter(x=>x.kid===k).reduce((s,x)=>s+x.amount,0);
+const owner=(t,w)=>{if(t.type!=='rotation')return t.members;
+  const versions=(t.rotationVersions||[]).slice().sort((a,b)=>a.effective.localeCompare(b.effective));
+  const current=versions.filter(v=>v.effective<=w).at(-1);
+  const members=current?current.members:t.members;
+  const origin=current?current.effective:monday(t.start);
+  if(!members.length||w<origin||t.pauses.includes(w))return [];
+  let count=0;for(let d=origin;d<=w;d=add(d,7))if(!t.pauses.includes(d))count++;
+  return count?[members[(count-1)%members.length]]:[];
+};
+function ensure(){const end=day();for(const t of db.templates){if(!t.active||!t.members.length)continue;
+  // Einmalige Aufgaben sofort anlegen, unabhängig vom Fälligkeitsdatum.
+  // Stabile IDs verhindern Duplikate bei Neustart und am Fälligkeitstag.
+  if(t.type==='once'){
+    for(const kid of t.members){
+      const id=t.id+'|'+kid+'|'+t.start;
+      if(!db.occ.some(o=>o.id===id))db.occ.push({id,template:t.id,name:t.name,kid,date:t.start,week:monday(t.start),mode:'single',plus:t.plus,minus:t.minus,status:'open',reportedAt:null,reviewedAt:null,reviewer:null,history:[]});
+    }
+    continue;
+  }
+  const start=t.start>end?end:t.start;for(let d=start;d<=end;d=add(d,1)){if(d<t.start)continue;const w=monday(d),dow=(dt(d).getUTCDay()+6)%7+1;if(t.type==='once'){if(d!==t.start)continue}else if(t.type==='rotation'){if(d!==w||t.pauses.includes(w))continue}else if(t.type==='weekly'){if(!t.days.includes(dow))continue}else if(!t.days.includes(dow))continue;
+const targets=owner(t,w);for(const kid of targets){const period=t.mode==='weekly'?w:d;const closed=db.periods.some(p=>p.template===t.id&&p.kid===kid&&p.week===w&&p.closed);if(closed)continue;const id=t.id+'|'+kid+'|'+d;if(db.occ.some(o=>o.id===id))continue;db.occ.push({id,template:t.id,name:t.name,kid,date:d,week:w,mode:t.mode,plus:t.plus,minus:t.minus,status:'open',reportedAt:null,reviewedAt:null,reviewer:null,history:[]})}}}save()}
+function period(t,kid,w){let p=db.periods.find(x=>x.template===t.id&&x.kid===kid&&x.week===w);if(!p){p={id:uid(),template:t.id,kid,week:w,closed:false,history:[]};db.periods.push(p)}return p}
+function booking(kid,amount,reason,ref,kind,reverseOf){db.ledger.push({id:uid(),kid,amount,reason,ref,kind,reverseOf:reverseOf||null,at:now(),by:user})}
+function status(o){if(o.status==='suspended')return 'Ausgesetzt';if(o.status==='closed')return 'Abgeschlossen';if(o.status==='redo')return 'Nachbessern';if(o.status==='reported')return 'Erledigt gemeldet';return o.date<day()?'Überfällig':'Offen'}
+const button=(label,action,id,cls='secondary')=>`<button type="button" class="${cls}" data-action="${action}" data-id="${esc(id)}">${label}</button>`;
+function card(o){const can=!parent()&&o.kid===user&&['open','redo'].includes(o.status),editable=parent()&&!['closed','suspended'].includes(o.status);return `<div class="item"><div class="row"><strong>${esc(o.name)}</strong><span class="pill ${o.date<day()&&o.status!=='closed'?'warn':''}">${esc(status(o))}</span></div><p class="muted">${esc(o.kid)} · ${esc(o.date)} · ${o.mode==='weekly'?'Wochenwertung':'Einzelwertung'} · +${o.plus}/−${o.minus}</p><div class="actions">${can?button('✓ Erledigt melden','report',o.id,'primary'):''}${editable&&o.mode==='single'?button('✓ Bestätigen','approve',o.id,'primary')+button('✕ Nicht erledigt','miss',o.id,'danger'):''}${editable?button('↻ Nachbessern','redo',o.id)+button('⏸ Aussetzen','suspend',o.id):''}${parent()&&o.status==='closed'&&o.mode==='single'?button('Bewertung korrigieren','correct',o.id):''}</div></div>`}
+function home(){const mine=db.occ.filter(o=>parent()||o.kid===user).sort((a,b)=>b.date.localeCompare(a.date)).slice(0,12);return `<section class="card"><h2>Hallo ${esc(user)} 👋</h2>${parent()?`<p>Offene Elternbewertungen: <strong>${db.occ.filter(o=>o.status==='reported').length}</strong></p>`:`<div class="score">${score(user)} Punkte</div><p class="muted">Dein persönlicher Punktestand</p>`}<p class="muted">Testdatum: ${day()} · Zeitzone: ${TZ}</p></section><section class="card"><h2>${parent()?'Aktuelle Aufgaben':'Deine Aufgaben'}</h2>${mine.map(card).join('')||'<p class="empty">Noch keine Aufgaben.</p>'}</section><div class="notice">🔒 Lokaler Prototyp: Der Profilwechsel simuliert die Anmeldung. Es gibt noch keine sichere Zugangskontrolle und keine Synchronisierung zwischen Geräten.</div>`}
+function tasks(){const list=db.occ.filter(o=>parent()||o.kid===user).sort((a,b)=>b.date.localeCompare(a.date));const weeks=parent()?db.periods.filter(p=>!p.closed):[];return `<section class="card"><h2>✅ Aufgaben</h2><p class="muted">Überfällige Aufgaben bleiben erhalten. Punkte werden nur durch Elternentscheidungen gebucht.</p>${list.slice(0,90).map(card).join('')||'<p class="empty">Keine Aufgaben</p>'}</section>${parent()?`<section class="card"><h2>Wochenbewertungen</h2>${db.templates.filter(t=>t.mode==='weekly'&&t.active).flatMap(t=>t.members.map(k=>{const w=monday(day()),p=db.periods.find(x=>x.template===t.id&&x.kid===k&&x.week===w),os=db.occ.filter(o=>o.template===t.id&&o.kid===k&&o.week===w);return `<div class="item"><strong>${esc(t.name)} · ${esc(k)}</strong><p class="muted">Woche ab ${w} · ${os.filter(o=>o.status==='reported').length}/${os.length} gemeldet · ${p?.closed?'Abgeschlossen':'Offen'}</p>${p?.closed?button('Korrigieren','correctperiod',p.id):button('Woche +'+t.plus,'weekplus',t.id+'|'+k+'|'+w,'primary')+button('Woche −'+t.minus,'weekminus',t.id+'|'+k+'|'+w,'danger')}</div>`})).join('')||'<p class="muted">Keine Wochenaufgaben</p>'}</section>`:''}`}
+function points(){return `<section class="card"><h2>🏆 Punktekonten</h2>${(parent()?kids:[user]).map(k=>`<div class="item"><div class="row"><strong>${k}</strong><span class="score">${score(k)}</span></div>${db.ledger.filter(l=>l.kid===k).slice().reverse().slice(0,30).map(l=>`<p class="small">${esc(l.at.slice(0,10))} · ${esc(l.reason)}: <strong>${l.amount>0?'+':''}${l.amount}</strong> · ${esc(l.by)}</p>`).join('')||'<p class="muted">Noch keine Buchungen</p>'}</div>`).join('')}</section>`}
+function rewards(){return `<section class="card"><h2>🎁 Belohnungen</h2>${db.rewards.map(r=>`<div class="item row"><div><strong>${esc(r.name)}</strong><div class="muted">${r.cost} Punkte</div></div>${!parent()?button('Beantragen','claim',r.id,'primary'):''}</div>`).join('')}</section><section class="card"><h2>${parent()?'Anträge verwalten':'Meine Anträge'}</h2>${db.claims.filter(c=>parent()||c.kid===user).slice().reverse().map(c=>`<div class="item"><strong>${esc(c.kid)} · ${esc(c.name)}</strong><p class="muted">${c.cost} Punkte · ${c.status==='pending'?'Offen':c.status==='granted'?'Eingelöst':'Abgelehnt'}</p>${parent()&&c.status==='pending'?`<div class="actions">${button('Einlösen','grant',c.id,'primary')}${button('Ablehnen','reject',c.id,'danger')}</div>`:''}</div>`).join('')||'<p class="empty">Keine Anträge</p>'}</section>`}
+function manage(){if(!parent())return `<section class="card"><h2>⚙️ Einstellungen</h2><p>Nur Tobias und Michaela können Aufgaben und Regeln verwalten.</p></section>`;return `<section class="card"><h2>➕ Aufgabe oder Familienregel</h2><form id="taskForm"><label class="field">Bezeichnung<input name="name" required maxlength="90" placeholder="z. B. Müll rausbringen"></label><div class="grid"><label class="field">Aufgabenart<select name="type"><option value="once">Einmalig</option><option value="daily">Täglich / Wochentage</option><option value="weekly">Wöchentlich</option><option value="rotation">Wochenrotation</option><option value="rule">Familienregel</option></select></label><label class="field">Bewertung<select name="mode"><option value="single">Einzeln</option><option value="weekly">Gesamte Woche</option></select></label></div><fieldset><legend>Kinder auswählen (Rotation in angezeigter Reihenfolge)</legend>${kids.map(k=>`<label class="check"><input type="checkbox" name="member" value="${k}"> ${k}</label>`).join('')}</fieldset><fieldset id="days"><legend>Wochentage</legend>${['Mo','Di','Mi','Do','Fr','Sa','So'].map((x,i)=>`<label class="check"><input type="checkbox" name="weekday" value="${i+1}" ${i<5?'checked':''}> ${x}</label>`).join('')}</fieldset><div class="grid"><label class="field">Pluspunkte<input type="number" name="plus" min="0" max="10000" value="10" required></label><label class="field">Minuspunkte<input type="number" name="minus" min="0" max="10000" value="5" required></label></div><label class="field">Start / einmalige Fälligkeit<input type="date" name="start" value="${day()}" required></label><button class="primary" type="submit">Aufgabe speichern</button></form></section><section class="card"><h2>Vorlagen und Rotation</h2>${db.templates.map(t=>`<div class="item"><div class="row"><strong>${esc(t.name)}</strong><span class="pill">${t.active?'Aktiv':'Deaktiviert'}</span></div><p class="muted">${esc(t.type)} · ${esc(t.members.join(', '))} · +${t.plus}/−${t.minus} · ${t.mode==='weekly'?'Wochenwertung':'Einzelwertung'}</p><div class="actions">${button('Bearbeiten','edit',t.id)}${t.type==='rotation'?button('Woche pausieren','pause',t.id)+button('Vorschau','preview',t.id):''}${button(t.active?'Deaktivieren':'Aktivieren','toggle',t.id,'danger')}</div></div>`).join('')}</section><section class="card"><h2>Belohnung anlegen</h2><form id="rewardForm"><label class="field">Name<input name="name" required maxlength="90"></label><label class="field">Punktepreis<input name="cost" type="number" min="0" max="100000" value="50" required></label><button class="primary" type="submit">Speichern</button></form></section><section class="card"><h2>Test und Datensicherung</h2><label class="field">Simuliertes Datum (nur für Tests)<input id="testDate" type="date" value="${day()}"></label><div class="actions">${button('Datum anwenden','setdate','')}${button('Heute','cleardate','')}${button('Daten exportieren','export','')}${button('Daten importieren','import','')}${button('Demo zurücksetzen','reset','','danger')}</div><input type="file" id="importFile" accept="application/json,.json" class="hidden"><p class="muted">Export vor einem Import empfohlen. Import ersetzt den lokalen Datenbestand nach Prüfung.</p></section>`}
+function render(){ensure();$('#profile').innerHTML=people.map(p=>`<option ${p===user?'selected':''}>${p}</option>`).join('');$('#welcome').textContent=parent()?'Elternansicht · Aufgaben und Bewertungen':'Kinderansicht · persönliche Aufgaben';document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('on',b.dataset.tab===tab));$('#view').innerHTML=tab==='home'?home():tab==='tasks'?tasks():tab==='points'?points():tab==='rewards'?rewards():manage();forms()}
+function forms(){const f=$('#taskForm');if(f)f.addEventListener('submit',e=>{e.preventDefault();const v=f.elements,members=[...f.querySelectorAll('[name=member]:checked')].map(x=>x.value),days=[...f.querySelectorAll('[name=weekday]:checked')].map(x=>Number(x.value)),type=v.type.value,plus=Number(v.plus.value),minus=Number(v.minus.value);if(!members.length){alert('Mindestens ein Kind auswählen.');return}if(type==='rotation'&&members.length<1)return;if(type!=='once'&&!days.length&&type!=='rotation'){alert('Mindestens einen Wochentag auswählen.');return}if(!Number.isInteger(plus)||!Number.isInteger(minus)||plus<0||minus<0)return;db.templates.push({id:uid(),name:v.name.value.trim(),type,members,days:type==='rotation'?[1]:days,mode:v.mode.value,plus,minus,start:v.start.value,active:true,pauses:[],excluded:[]});log('Aufgabe erstellt',v.name.value);if(save()){formDirty=false;render()}});const r=$('#rewardForm');if(r)r.addEventListener('submit',e=>{e.preventDefault();const name=r.elements.name.value.trim(),cost=Number(r.elements.cost.value);if(!name||!Number.isInteger(cost)||cost<0)return;db.rewards.push({id:uid(),name,cost});log('Belohnung erstellt',name);save();render()})}
+function review(o,kind){if(!parent()||['closed','suspended'].includes(o.status))return;const amount=kind==='approve'?o.plus:-o.minus;if(!confirm(`${o.kid}: ${o.name} mit ${amount>0?'+':''}${amount} Punkten bewerten?`))return;o.status='closed';o.reviewedAt=now();o.reviewer=user;o.result=kind;o.history.push({at:now(),by:user,action:kind});booking(o.kid,amount,o.name,o.id,'review');log('Bewertung',o.id)}
+function closeWeek(t,k,w,positive){if(!parent())return;const p=period(t,k,w);if(p.closed){alert('Woche bereits abgeschlossen.');return}const amount=positive?t.plus:-t.minus;if(!confirm(`${k}: Woche ${w} vorzeitig oder regulär abschließen und ${amount>0?'+':''}${amount} Punkte buchen?`))return;p.closed=true;p.result=positive?'approved':'missed';p.closedAt=now();p.reviewer=user;p.history.push({at:now(),by:user,action:p.result});db.occ.filter(o=>o.template===t.id&&o.kid===k&&o.week===w&&o.status!=='suspended').forEach(o=>{o.status='closed';o.reviewedAt=now();o.reviewer=user});booking(k,amount,t.name+' (Woche '+w+')',p.id,'weekly');log('Wochenabschluss',p.id)}
+function correct(ref,weekly){const obj=weekly?db.periods.find(x=>x.id===ref):db.occ.find(x=>x.id===ref);if(!obj||!parent())return;const old=db.ledger.filter(l=>l.ref===ref).at(-1);if(!old){alert('Keine Buchung vorhanden.');return}const input=prompt('Neuer Punktewert (mit Vorzeichen), z. B. 10 oder -5:',String(old.amount));if(input===null)return;const n=Number(input);if(!Number.isInteger(n)||Math.abs(n)>10000){alert('Ungültiger Punktewert');return}if(!confirm(`Alte Wirkung ${old.amount}, neue Wirkung ${n}. Korrektur buchen?`))return;const total=db.ledger.filter(l=>l.ref===ref).reduce((s,l)=>s+l.amount,0);booking(obj.kid,-total,'Storno: '+(weekly?'Wochenbewertung':obj.name),ref,'reversal',old.id);booking(obj.kid,n,'Korrektur: '+(weekly?'Wochenbewertung':obj.name),ref,'correction',old.id);obj.history.push({at:now(),by:user,action:'correct',amount:n});log('Korrektur',ref)}
+function exportData(){const blob=new Blob([JSON.stringify(db,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='Familie_Keller_Backup_'+day()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}
+function validate(x){
+  const invalid=(reason)=>{throw Error('Ungültige Buchungsreferenz oder Datenstruktur: '+reason)};
+  const arrays=['templates','occ','periods','ledger','rewards','claims','audit'];
+  if(!x||x.version!==11||arrays.some(k=>!Array.isArray(x[k])))invalid('Pflichtbereiche fehlen');
+  for(const key of arrays){const ids=x[key].map(z=>z&&z.id);if(ids.some(id=>typeof id!=='string'||!id)||new Set(ids).size!==ids.length)invalid('Doppelte oder fehlende IDs in '+key)}
+  const templates=new Map(x.templates.map(t=>[t.id,t]));
+  const occurrences=new Map(x.occ.map(o=>[o.id,o]));
+  const periods=new Map(x.periods.map(p=>[p.id,p]));
+  const bookings=new Map(x.ledger.map(l=>[l.id,l]));
+  const claims=new Map(x.claims.map(c=>[c.id,c]));
+  const rewards=new Set(x.rewards.map(r=>r.id));
+  const validKid=k=>kids.includes(k);
+  const validInt=n=>Number.isSafeInteger(n);
+  for(const t of x.templates){if(!Array.isArray(t.members)||!t.members.length||!t.members.every(validKid)||!['once','daily','weekly','rotation','rule'].includes(t.type)||!['single','weekly'].includes(t.mode)||!validInt(t.plus)||!validInt(t.minus)||t.plus<0||t.minus<0||!Array.isArray(t.pauses)||!/^\d{4}-\d\d-\d\d$/.test(t.start))invalid('Aufgabenvorlage '+t.id)}
+  for(const o of x.occ){if(!templates.has(o.template)||!validKid(o.kid)||!validInt(o.plus)||!validInt(o.minus)||o.plus<0||o.minus<0)invalid('Aufgabenvorkommen '+o.id)}
+  for(const p of x.periods){if(!templates.has(p.template)||!validKid(p.kid))invalid('Wochenbewertung '+p.id)}
+  for(const c of x.claims){if(!validKid(c.kid)||!validInt(c.cost)||c.cost<0||!rewards.has(c.reward)||!['pending','granted','rejected'].includes(c.status))invalid('Belohnungsantrag '+c.id)}
+  for(const l of x.ledger){
+    if(!validKid(l.kid)||!validInt(l.amount)||!['review','weekly','reversal','correction','reward'].includes(l.kind))invalid('Buchung '+l.id);
+    const target=l.kind==='weekly'?periods.get(l.ref):l.kind==='reward'?claims.get(l.ref):occurrences.get(l.ref)||periods.get(l.ref);
+    if(!target)invalid('Buchung '+l.id+' verweist auf nicht vorhandene Bewertung '+String(l.ref));
+    if(target.kid!==l.kid)invalid('Buchung '+l.id+' gehört zum falschen Kind');
+    if(l.kind==='review'&&!occurrences.has(l.ref))invalid('Erstbewertung '+l.id+' benötigt Aufgabenvorkommen');
+    if(l.kind==='weekly'&&!periods.has(l.ref))invalid('Wochenbuchung '+l.id+' benötigt Wochenbewertung');
+    if(l.kind==='reward'&&(!claims.has(l.ref)||l.amount!==-target.cost))invalid('Belohnungsbuchung '+l.id);
+    if(l.kind==='reversal'||l.kind==='correction'){
+      const original=bookings.get(l.reverseOf);
+      if(!original||original.id===l.id||original.kid!==l.kid||original.ref!==l.ref)invalid('Korrekturbuchung '+l.id+' hat ungültige Ursprungsreferenz');
+      if(l.kind==='reversal'&&l.amount!==-original.amount)invalid('Gegenbuchung '+l.id+' hat falschen Betrag');
+      if(l.kind==='correction'){
+        const reversals=x.ledger.filter(r=>r.kind==='reversal'&&r.reverseOf===l.reverseOf&&r.ref===l.ref&&r.kid===l.kid&&r.amount===-original.amount);
+        if(reversals.length!==1)invalid('Korrekturbuchung '+l.id+' benötigt genau eine passende Gegenbuchung');
+      }
+    }
+  }
+  return true;
+}
+$('#profile').addEventListener('change',e=>{if(!mayLeaveForm()){e.target.value=user;return}user=e.target.value;tab='home';render()});document.querySelector('.nav').addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(b){if(b.dataset.tab!==tab&&!mayLeaveForm())return;tab=b.dataset.tab;render()}});
+$('#view').addEventListener('input',e=>{if(e.target.closest&&e.target.closest('#taskForm'))formDirty=true});
+$('#view').addEventListener('click',async e=>{const b=e.target.closest('[data-action]');if(!b)return;const a=b.dataset.action,id=b.dataset.id,o=db.occ.find(x=>x.id===id),t=db.templates.find(x=>x.id===id);if(a==='report'&&o&&!parent()&&o.kid===user&&['open','redo'].includes(o.status)){o.status='reported';o.reportedAt=now();o.history.push({at:now(),by:user,action:'reported'})}if(['approve','miss'].includes(a)&&o&&o.mode==='single')review(o,a);if(a==='redo'&&o&&parent()&&!['closed','suspended'].includes(o.status)){o.status='redo';o.history.push({at:now(),by:user,action:'redo'})}if(a==='suspend'&&o&&parent()&&!['closed','suspended'].includes(o.status)&&confirm('Aufgabe ohne Punkte aussetzen?')){o.status='suspended';o.history.push({at:now(),by:user,action:'suspended'});log('Aussetzung',o.id)}if(a==='correct')correct(id,false);if(a==='correctperiod')correct(id,true);
+if(a==='weekplus'||a==='weekminus'){const [tid,k,w]=id.split('|'),temp=db.templates.find(x=>x.id===tid);if(temp)closeWeek(temp,k,w,a==='weekplus')}
+if(a==='claim'&&!parent()){const r=db.rewards.find(x=>x.id===id);if(r){if(db.claims.some(c=>c.kid===user&&c.reward===r.id&&c.status==='pending'))alert('Dieser Antrag ist bereits offen.');else db.claims.push({id:uid(),reward:r.id,name:r.name,cost:r.cost,kid:user,status:'pending',at:now()})}}
+if(['grant','reject'].includes(a)&&parent()){const c=db.claims.find(x=>x.id===id);if(c&&c.status==='pending'){if(a==='grant'){const balance=score(c.kid);if(balance<c.cost){alert(`Nicht genügend Punkte. Es fehlen ${c.cost-balance}.`);return}if(!confirm(`${c.name} für ${c.kid} einlösen?`))return;booking(c.kid,-c.cost,'Belohnung: '+c.name,c.id,'reward')}c.status=a==='grant'?'granted':'rejected';c.reviewedBy=user;c.reviewedAt=now()}}
+if(a==='toggle'&&t&&parent()){t.active=!t.active;log('Vorlage aktiv',t.name+' '+t.active)}
+if(a==='edit'&&t&&parent()){const name=prompt('Neuer Aufgabenname',t.name);if(name===null)return;const plus=prompt('Pluspunkte',String(t.plus));if(plus===null)return;const minus=prompt('Minuspunkte',String(t.minus));if(minus===null)return;const p=Number(plus),m=Number(minus);if(!name.trim()||!Number.isInteger(p)||!Number.isInteger(m)||p<0||m<0||p>10000||m>10000){alert('Ungültige Eingabe');return}if(t.type==='rotation'){
+    const list=prompt('Rotationsteilnehmer in Reihenfolge, durch Komma getrennt',t.members.join(','));
+    if(list===null)return;
+    const members=list.split(',').map(x=>x.trim()).filter(Boolean);
+    if(!members.length||members.some(x=>!kids.includes(x))||new Set(members).size!==members.length){alert('Ungültige oder doppelte Teilnehmer');return}
+    const effective=add(monday(day()),7);
+    if(!t.rotationVersions)t.rotationVersions=[{effective:monday(t.start),members:[...t.members]}];
+    t.rotationVersions=t.rotationVersions.filter(v=>v.effective!==effective);
+    t.rotationVersions.push({effective,members:[...members]});
+    t.members=[...members];
+    log('Rotation geändert',t.id+' ab '+effective+' '+members.join(','));
+  }
+  let newKid=t.members[0],newDue=t.start;
+  if(t.type==='once'){
+    const unfinished=db.occ.filter(o=>o.template===t.id&&o.status!=='closed'&&o.status!=='suspended');
+    if(unfinished.length){
+      const kidInput=prompt('Zuständiges Kind (Leo, Johanna oder Frieder)',newKid);
+      if(kidInput===null)return;
+      if(!kids.includes(kidInput.trim())){alert('Ungültiges Familienmitglied');return}
+      const dueInput=prompt('Fälligkeit (JJJJ-MM-TT)',newDue);
+      if(dueInput===null)return;
+      if(!/^\d{4}-\d{2}-\d{2}$/.test(dueInput)||Number.isNaN(Date.parse(dueInput+'T12:00:00Z'))){alert('Ungültiges Datum');return}
+      newKid=kidInput.trim();newDue=dueInput;
+      const newId=t.id+'|'+newKid+'|'+newDue;
+      if(db.occ.some(o=>o.id===newId&&o.template!==t.id)){alert('Aufgabe existiert bereits');return}
+      for(const o of unfinished){
+        o.history.push({at:now(),by:user,action:'edit',oldKid:o.kid,oldDate:o.date});
+        o.kid=newKid;o.date=newDue;o.week=monday(newDue);o.id=newId;
+        o.name=name.trim();o.plus=p;o.minus=m;
+      }
+      t.members=[newKid];t.start=newDue;
+    }
+  }
+  t.name=name.trim();t.plus=p;t.minus=m;
+  log('Vorlage geändert',t.id);alert('Änderung gespeichert. Abgeschlossene Bewertungen bleiben erhalten.')}
+if(a==='pause'&&t&&t.type==='rotation'&&parent()){const w=prompt('Montag der zu pausierenden Woche (JJJJ-MM-TT)',add(monday(day()),7));if(w===null)return;if(!/^\d{4}-\d\d-\d\d$/.test(w)||monday(w)!==w||w<=monday(day())){alert('Nur zukünftige Wochen, jeweils Montag, sind zulässig.');return}if(!t.pauses.includes(w))t.pauses.push(w);log('Rotationspause',t.id+' '+w)}
+if(a==='preview'&&t){let lines=[];for(let i=0;i<8;i++){const w=add(monday(day()),i*7);lines.push(w+': '+(t.pauses.includes(w)?'Pause':owner(t,w).join(', ')))}alert(lines.join('\n'))}
+if(a==='setdate'){const d=$('#testDate')?.value;if(d&&/^\d{4}-\d\d-\d\d$/.test(d))testDate=d}
+if(a==='cleardate')testDate='';if(a==='export')exportData();if(a==='import'){$('#importFile').click();return}if(a==='reset'&&confirm('Alle lokalen Testdaten unwiderruflich zurücksetzen?')){db=seed();testDate='';log('Reset','Demo');save()}
+save();render()});
+$('#view').addEventListener('change',async e=>{if(e.target.id!=='importFile')return;const file=e.target.files[0];if(!file)return;try{if(file.size>5000000)throw Error('Datei zu groß');const x=JSON.parse(await file.text());validate(x);if(!confirm('Validierte Sicherung importieren und aktuelle lokale Daten ersetzen?'))return;const before=db;db=x;if(!save()){db=before;throw Error('Speichern fehlgeschlagen')}render();alert('Import erfolgreich')}catch(err){alert('Import abgebrochen: '+err.message)}});
+render();})();
+</script></body></html>
